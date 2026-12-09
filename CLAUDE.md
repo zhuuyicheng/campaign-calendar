@@ -34,4 +34,4 @@ Each module has its own CLAUDE.md with its design and rules. Read it before chan
 - Name files after the concept they hold (`cashback.ts`, `status.ts`). No `utils.ts` or `helpers.ts`.
 - Stay inside the module the task is about. If another module needs to change, say so first.
 - When a decision in SPEC.md changes, update SPEC.md in the same change.
-- A fix's commit message says what caught the problem: a test ID, the Stop hook, a reviewer or a manual check.
+- Never run `git commit` or `git push`. When a phase or a fix is done and the checks are green, stop and suggest a commit message; for a fix, say what caught the problem (a test ID, the Stop hook, a reviewer or a manual check). I commit and push myself.

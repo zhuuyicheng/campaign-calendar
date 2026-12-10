@@ -9,6 +9,7 @@ React pages served by Vite: the shopper calendar at `/` and the staff CMS at `/c
 - The form never blocks a save in the browser (`noValidate`, `step="any"`, no `required` or `min`), so the server can name every failing field.
 - Nothing depends on the browser's time zone. Dates show as `1 Dec 2026, 00:00` with an "SGT" label (A11).
 - Talk to the API only through `/api` relative URLs (the Vite proxy handles dev).
+- Parse every API response and error body with the domain's schemas (`campaignSchema`, `campaignListSchema`, `apiErrorSchema`).
 
 ## Tests
 

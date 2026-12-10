@@ -11,6 +11,7 @@ A Fastify REST API under `/api` over PostgreSQL (`pg`). It stores campaigns and 
 - Errors follow §4 and API-7: `error` always, `fields` for validation; a 500 never leaks a stack trace.
 - The CHECK constraints in `schema.sql` mirror R2, R5, A2, A5 and A6 and must stay in step with the domain.
 - Database access goes through `DATABASE_URL`, never a hard-coded connection string.
+- Keep the pool's `error` listener in `database.ts`. Without it, a dropped idle connection kills the process (VERIFICATION #1).
 
 ## Tests
 

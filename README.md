@@ -35,7 +35,7 @@ All of them, each with its reason, are in [docs/SPEC.md §2](docs/SPEC.md#2-assu
 
 ## How it was built
 
-- [docs/SPEC.md](docs/SPEC.md) is the source of truth: requirement IDs, assumptions, test cases, the API and the build order. It is derived from [docs/BRIEF.md](docs/BRIEF.md).
+- [docs/BRIEF.md](docs/BRIEF.md) is the source of truth. [docs/SPEC.md](docs/SPEC.md) turns it into requirement IDs, assumptions, test cases, the API and the build order.
 - [CLAUDE.md](CLAUDE.md) holds the rules for the whole project, and each module has its own CLAUDE.md with its design: [src/domain](src/domain/CLAUDE.md), [src/server](src/server/CLAUDE.md) and [src/web](src/web/CLAUDE.md).
 - `.claude/` holds the harness: a **Stop hook** that runs `npm run check` before the agent can finish, two read-only reviewer subagents (**spec-auditor** and **code-reviewer**), and a **/verify** skill that runs every check and maps the requirement IDs a change touches to their tests.
 

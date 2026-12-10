@@ -3,7 +3,7 @@
 Every business rule as pure TypeScript functions, imported by the server and the web app. Nothing else may re-implement them.
 
 - `campaign.ts` is the data contract from BRIEF.md. Change it only when the contract changes.
-- One file per concept (`cashback.ts`, `status.ts`, `time.ts`, …) and one Zod schema that the server uses to validate input.
+- One file per concept (`cashback.ts`, `status.ts`, `time.ts`, …) and the Zod schemas in `schema.ts`: `campaignInputSchema`, which the server validates requests with, and `campaignSchema`, `campaignListSchema` and `apiErrorSchema`, which the web app validates responses with.
 
 ## Invariants
 

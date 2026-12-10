@@ -30,7 +30,7 @@ All of them, each with its reason, are in [docs/SPEC.md §2](docs/SPEC.md#2-assu
 ## How it was verified
 
 - **Automated:** 61 unit tests and 45 API tests against a test database. All of them run under `TZ=America/New_York`, so any use of the computer's timezone fails. Every requirement ID in SPEC.md is named in a test title or a checklist step.
-- **Manual:** [docs/CHECKLIST.md](docs/CHECKLIST.md) holds the on-screen-only checks. Each step records the date it passed.
+- **Manual:** every on-screen-only check in [docs/CHECKLIST.md](docs/CHECKLIST.md) passed on 2026-12-10 against the seed data.
 - **Reviews:** [docs/VERIFICATION.md](docs/VERIFICATION.md) records a spec audit and a correctness review, with a decision for every finding (fixed, known limitation or no action). It also records a mutation check: five rules were broken on purpose in the source, and each break made at least one test fail.
 
 ## How it was built

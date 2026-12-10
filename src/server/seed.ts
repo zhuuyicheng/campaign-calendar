@@ -1,6 +1,9 @@
 import type { CampaignInput } from "../domain/campaign";
 import { toSgtIso } from "../domain/time";
 
+/** Where the web app serves the demo logos (`src/web/public/logos`) during `npm run dev`. */
+export const DEMO_LOGO_BASE = "http://localhost:5173/logos/";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SGT_OFFSET_MS = 8 * 60 * 60 * 1000;
 
@@ -18,7 +21,8 @@ export const BRIEF_EXAMPLE: CampaignInput = {
  * Demo data for `npm run db:reset`. Every date except Shoe Hub's is counted in whole SGT days from
  * the day `now` falls on, so at any moment of that day the list has live, upcoming and ended campaigns.
  * Covers: all four cashback formats, S$2.50, 2.5%, an upsized percent and an upsized fixed campaign,
- * and a null logo.
+ * and every logo case on the calendar (CAL-1): demo logos served by the web app from
+ * `src/web/public/logos`, one null logo (Bean & Brew) and one that never loads (Shoe Hub's example.com URL).
  */
 export function seedCampaigns(now: Date): CampaignInput[] {
   const todaySgtMidnight = Math.floor((now.getTime() + SGT_OFFSET_MS) / DAY_MS) * DAY_MS - SGT_OFFSET_MS;
@@ -28,7 +32,8 @@ export function seedCampaigns(now: Date): CampaignInput[] {
     start_at: sgt(todaySgtMidnight + fromDay * DAY_MS),
     end_at: sgt(todaySgtMidnight + (toDay + 1) * DAY_MS - 1000),
   });
-  const logo = (slug: string) => `https://example.com/logos/${slug}.png`;
+  /** A demo logo in `src/web/public/logos`, served by the Vite dev server. */
+  const logo = (slug: string) => `${DEMO_LOGO_BASE}${slug}.svg`;
 
   return [
     BRIEF_EXAMPLE,

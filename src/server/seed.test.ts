@@ -1,8 +1,9 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { formatCashback, isUpsized } from "../domain/cashback";
 import { campaignInputSchema } from "../domain/schema";
 import { getStatus } from "../domain/status";
-import { seedCampaigns } from "./seed";
+import { DEMO_LOGO_BASE, seedCampaigns } from "./seed";
 
 // Not a SPEC requirement: guards the demo data that `npm run db:reset` loads.
 describe("seed data", () => {
@@ -25,5 +26,17 @@ describe("seed data", () => {
     expect(upsizedTypes).toEqual(expect.arrayContaining(["percent", "fixed"]));
     expect(seeds.some((seed) => seed.logo_url === null)).toBe(true);
     expect(seeds.map((seed) => seed.merchant_name)).toContain("Shoe Hub");
+  });
+
+  it("has one null logo, one logo that never loads, and a demo file for every other logo", () => {
+    const logos = seedCampaigns(new Date("2026-12-10T12:00:00+08:00")).map((seed) => seed.logo_url);
+    expect(logos.filter((url) => url === null)).toHaveLength(1);
+    expect(logos.filter((url) => url?.startsWith("https://example.com/"))).toHaveLength(1);
+    const demo = logos.filter((url): url is string => url?.startsWith(DEMO_LOGO_BASE) ?? false);
+    expect(demo).toHaveLength(logos.length - 2);
+    for (const url of demo) {
+      const file = new URL(`../web/public/logos/${url.slice(DEMO_LOGO_BASE.length)}`, import.meta.url);
+      expect(existsSync(file), url).toBe(true);
+    }
   });
 });

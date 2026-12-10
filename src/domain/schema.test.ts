@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { campaignInputSchema, toFieldErrors } from "./schema";
+import { describe, expect, expectTypeOf, it } from "vitest";
+import type { z } from "zod";
+import type { Campaign } from "./campaign";
+import { apiErrorSchema, campaignInputSchema, campaignListSchema, campaignSchema, toFieldErrors } from "./schema";
 
 /** The brief's example campaign, without its id. */
 const example = {
@@ -149,5 +151,32 @@ describe("campaignInputSchema: CMS-4 field messages", () => {
       "cashback.value": "Must be more than 0",
       end_at: "Must be after the start",
     });
+  });
+});
+
+describe("campaignSchema and apiErrorSchema: API responses", () => {
+  const withId = { id: "c1", ...example };
+
+  it("API-6 the brief's example with its id parses unchanged", () => {
+    expect(campaignSchema.parse(withId)).toEqual(withId);
+    expect(campaignListSchema.parse([withId])).toEqual([withId]);
+  });
+
+  it("API-6 a campaign without an id is rejected", () => {
+    expect(campaignSchema.safeParse(example).success).toBe(false);
+  });
+
+  it("API-6 the schema's output type is exactly the Campaign contract type", () => {
+    expectTypeOf<z.output<typeof campaignSchema>>().toEqualTypeOf<Campaign>();
+  });
+
+  it("API-5 the error body parses with and without fields", () => {
+    const body = {
+      error: "Validation failed",
+      fields: { end_at: "Must be after the start", "cashback.value": "Must be higher than the previous cashback (Up to 8%)" },
+    };
+    expect(apiErrorSchema.parse(body)).toEqual(body);
+    expect(apiErrorSchema.parse({ error: "Campaign not found" })).toEqual({ error: "Campaign not found" });
+    expect(apiErrorSchema.safeParse({ fields: {} }).success).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CampaignInput } from "./campaign";
+import type { Campaign, CampaignInput } from "./campaign";
 import { formatCashback, hasAtMostTwoDecimals, isHigherCashback } from "./cashback";
 import { parseInstant, toSgtIso } from "./time";
 
@@ -72,6 +72,18 @@ export const campaignInputSchema = z
     },
     { when: (payload) => fieldsValid(payload.issues, ["start_at", "end_at"]) },
   ) satisfies z.ZodType<CampaignInput>;
+
+/** API-6: a campaign as the API returns it: the input contract plus its server-generated id (A9). */
+export const campaignSchema = campaignInputSchema.safeExtend({ id: z.string() }) satisfies z.ZodType<Campaign>;
+
+/** API-1: the list the API returns. */
+export const campaignListSchema = z.array(campaignSchema);
+
+/** SPEC §4: every error body has `error`; a validation error adds `fields`, one message per dot path. */
+export const apiErrorSchema = z.object({
+  error: z.string(),
+  fields: z.record(z.string(), z.string()).optional(),
+});
 
 /** API-5: one message per dot path into the body (`cashback.value`); the first issue on a path wins. */
 export function toFieldErrors(error: z.ZodError): Record<string, string> {

@@ -31,12 +31,17 @@ export function parseInstant(iso: string): number | null {
     return null;
   }
 
-  if (m[7] === "Z") return wallClock;
-  const offsetHours = Number(m[9]);
-  const offsetMinutes = Number(m[10]);
-  if (offsetHours > 23 || offsetMinutes > 59) return null;
-  const offsetMs = (offsetHours * 60 + offsetMinutes) * 60 * 1000 * (m[8] === "-" ? -1 : 1);
-  return wallClock - offsetMs;
+  let offsetMs = 0;
+  if (m[7] !== "Z") {
+    const offsetHours = Number(m[9]);
+    const offsetMinutes = Number(m[10]);
+    if (offsetHours > 23 || offsetMinutes > 59) return null;
+    offsetMs = (offsetHours * 60 + offsetMinutes) * 60 * 1000 * (m[8] === "-" ? -1 : 1);
+  }
+  const ms = wallClock - offsetMs;
+  // A4: the year in SGT must be 1000-9999, so the +08:00 form is itself a valid time and reads back intact.
+  const sgtYear = sgtFields(ms).year;
+  return sgtYear < 1000 || sgtYear > 9999 ? null : ms;
 }
 
 /** The SGT wall-clock fields of an instant. */

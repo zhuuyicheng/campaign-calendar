@@ -15,6 +15,25 @@ describe("SGT time (R3, CAL-5, CMS-3)", () => {
     expect(toSgtIso("2026-12-01T00:00:00")).toBeNull();
   });
 
+  it.each([
+    ["9999-12-31T23:00:00-08:00", "year 10000 in SGT, offset branch"],
+    ["9999-12-31T16:00:00Z", "midnight 1 Jan 10000 in SGT, Z branch"],
+    ["0999-12-31T23:59:59+08:00", "year 999 in SGT"],
+    ["0100-01-01T00:00:00+08:00", "year 99 in UTC"],
+  ])("R3.2 %s (%s) is outside years 1000-9999 in SGT and is rejected", (iso) => {
+    expect(parseInstant(iso)).toBeNull();
+    expect(toSgtIso(iso)).toBeNull();
+  });
+
+  it.each([
+    ["1000-01-01T00:00:00+08:00", "1000-01-01T00:00:00+08:00"],
+    ["9999-12-31T23:59:59+08:00", "9999-12-31T23:59:59+08:00"],
+    // What toContractTime passes in when it reads 1000-01-01T00:00:00+08:00 back from the database.
+    ["0999-12-31T16:00:00Z", "1000-01-01T00:00:00+08:00"],
+  ])("R3.2 the boundary %s is accepted as %s", (iso, sgt) => {
+    expect(toSgtIso(iso)).toBe(sgt);
+  });
+
   it("R3.5 / CAL-5 end shown under TZ=America/New_York: 31 Dec 2026, 23:59", () => {
     expect(formatSgt("2026-12-31T23:59:59+08:00")).toBe("31 Dec 2026, 23:59");
     expect(formatSgt("2026-12-31T15:59:59Z")).toBe("31 Dec 2026, 23:59");

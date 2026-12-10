@@ -31,7 +31,7 @@ We reject only what breaks R1–R5 or the data contract, plus the basic checks i
 - **A1** Values have at most 2 decimals; percent drops trailing zeros (`2.5%`). *Rates like 2.5% are common.*
 - **A2** Every value is above 0. *Zero isn't cashback.*
 - **A3** R2 checks type first, then compares `value` only; `up_to` may differ (`5%` → `Up to 8%` is valid). *The brief defines type as percent or fixed.*
-- **A4** The API takes ISO 8601 times with an explicit offset (`Z` or `±HH:MM`), seconds optional, no fractions, and always returns `+08:00`. *An offset makes the instant unambiguous; nothing is silently rounded.*
+- **A4** The API takes ISO 8601 times with an explicit offset (`Z` or `±HH:MM`), seconds optional, no fractions, years 1000–9999 in SGT, and always returns `+08:00`. *An offset makes the instant unambiguous; nothing is silently rounded; the `+08:00` form is always a valid time.*
 - **A5** `merchant_name` is trimmed and must not be blank. *A blank name is useless.*
 - **A6** `logo_url` is null or an `http(s)` URL; a blank form field sends null. *No upload; blocks `javascript:` URLs.*
 - **A7** Status compares to the whole second: a campaign ending `23:59:59` is live through `23:59:59.999`. *Stored times are whole seconds.*
@@ -63,7 +63,7 @@ Window for R3: start `2026-12-01T00:00:00+08:00`, end `2026-12-31T23:59:59+08:00
 | R2.5 | fixed 10, previous percent 5 | only `previous_cashback.type`: "Must match the cashback type (fixed)" |
 | R2.6 **A** | raw SQL insert breaking either R2 rule | rejected by CHECK `r2_same_type` or `r2_higher` |
 | R3.1 | `2026-11-30T16:00:00Z`; `2026-12-01T09:30+08:00` | `2026-12-01T00:00:00+08:00`; `2026-12-01T09:30:00+08:00` |
-| R3.2 | `2026-12-01T00:00:00`; `2026-02-30T00:00:00+08:00`; `…T24:00:00+08:00`; `…T00:00:00.5+08:00` | each: "Use a valid date and time with an offset, e.g. 2026-12-01T00:00:00+08:00" |
+| R3.2 | `2026-12-01T00:00:00`; `2026-02-30T00:00:00+08:00`; `…T24:00:00+08:00`; `…T00:00:00.5+08:00`; `9999-12-31T23:00:00-08:00` (year 10000 in SGT) | each: "Use a valid date and time with an offset, e.g. 2026-12-01T00:00:00+08:00" |
 | R3.3 | now = start − 1 s; = start; = end | `upcoming`; `live`; `live` |
 | R3.4 | now = end + 999 ms; = end + 1 s | `live` (A7); `ended` |
 | R3.5 | end shown by code running under `TZ=America/New_York` | `31 Dec 2026, 23:59` (CAL-5) |

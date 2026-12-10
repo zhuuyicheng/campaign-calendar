@@ -97,7 +97,7 @@ JSON under `/api`. A campaign is the brief's data-contract object. POST and PUT 
 | API-4 | `DELETE /api/campaigns/:id` | 204, no body · 404 |
 | API-5 | any invalid POST or PUT body | 400 naming every failing field at once; R2 and R5 are checked once their fields are valid |
 | API-6 | any campaign in a response | contract shape: values are JSON numbers (`2.5`, not `"2.50"`), times end `+08:00`, nulls stay null |
-| API-7 | unknown or malformed `id` · invalid JSON · anything unexpected | 404 · 400 · 500 `{"error": "Internal server error"}`, no stack trace |
+| API-7 | unknown or malformed `id` · invalid JSON · any other client error (e.g. unsupported content type, body too large) · anything unexpected | 404 · 400 · its own 4xx status (415, 413) with an `error` body · 500 `{"error": "Internal server error"}`, no stack trace |
 
 Every error body has `error`; a validation error adds `fields`, one message per dot path into the body:
 

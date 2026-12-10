@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Campaign, CampaignInput } from "../domain/campaign";
+import { apiErrorSchema } from "../domain/schema";
 import { buildApp } from "./app";
 import { createPool } from "./database";
 import { createCampaignRepository, resetSchema, type CampaignRepository } from "./repository";
@@ -288,6 +289,20 @@ describe("errors (API-7)", () => {
     const response = await post([input()]);
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({ error: "Body must be a JSON object" });
+  });
+
+  it("API-7 an unsupported content type keeps its 415 status, in the §4 error shape", async () => {
+    // Fastify parses application/json and text/plain itself (text/plain then gets the 400 above), so use a type it can't parse.
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/campaigns",
+      headers: { "content-type": "application/xml" },
+      payload: "<merchant_name>Shoe Hub</merchant_name>",
+    });
+    expect(response.statusCode).toBe(415);
+    const body: unknown = response.json();
+    expect(Object.keys(body as object)).toEqual(["error"]);
+    expect(apiErrorSchema.safeParse(body).success).toBe(true);
   });
 
   it("API-7 anything unexpected is a 500 with no stack trace or cause", async () => {

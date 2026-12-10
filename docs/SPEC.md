@@ -73,7 +73,7 @@ Window for R3: start `2026-12-01T00:00:00+08:00`, end `2026-12-31T23:59:59+08:00
 | R5.3 **A** | raw SQL insert with end ≤ start | rejected by CHECK `r5_end_after_start` |
 | CMS-3.1 | form value `2026-12-01T09:30`; instant `2026-12-01T01:30:00Z` into the form | sends `2026-12-01T09:30:00+08:00`; shows `2026-12-01T09:30:00` |
 | CMS-4.1 | value 0; previous value -1 | `cashback.value`; `previous_cashback.value`: "Must be more than 0" (A2) |
-| CMS-4.2 | fixed 2.55; fixed 2.555 | valid (2.55 × 100 isn't a whole number in floating point); "At most 2 decimal places" |
+| CMS-4.2 | fixed 2.55; fixed 2.555, 2.000000001, 0.000000001 | valid (2.55 × 100 isn't a whole number in floating point); "At most 2 decimal places" |
 | CMS-4.3 | name of only spaces; logo `javascript:alert(1)` | "Required"; "Must start with http:// or https://" |
 | CMS-4.4 | blank name, value 0 and end before start together | `merchant_name` "Required"; `cashback.value` "Must be more than 0"; `end_at` "Must be after the start" (R5 runs once its fields are valid) |
 | CMS-4.5 | value null; previous value null (a blank form field) | `cashback.value`; `previous_cashback.value`: "Required" |

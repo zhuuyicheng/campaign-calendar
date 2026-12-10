@@ -19,9 +19,12 @@ function hundredths(value: number): number {
   return Math.round(value * 100);
 }
 
-/** A1: true when the value has at most 2 decimals (2.55 passes although 2.55 × 100 isn't whole in floating point). */
+/**
+ * A1: true when the value has at most 2 decimals. Exact: rounding to 2 decimals must give back the
+ * same number, so 2.55 passes (although 2.55 × 100 isn't whole in floating point) and 2.000000001 fails.
+ */
 export function hasAtMostTwoDecimals(value: number): boolean {
-  return Math.abs(value * 100 - hundredths(value)) < 1e-6;
+  return Number(value.toFixed(2)) === value;
 }
 
 /** R2, A3: compares `value` only; the caller checks the type first. */

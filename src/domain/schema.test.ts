@@ -130,6 +130,14 @@ describe("campaignInputSchema: CMS-4 field messages", () => {
     });
   });
 
+  it("CMS-4.2 tiny extra decimals: 2.000000001 and 0.000000001: At most 2 decimal places (A1)", () => {
+    for (const value of [2.000000001, 0.000000001]) {
+      expect(errorsFor({ ...notUpsized, cashback: { type: "fixed", value, up_to: false } })).toEqual({
+        "cashback.value": "At most 2 decimal places",
+      });
+    }
+  });
+
   it("CMS-4.3 name of only spaces: Required; logo javascript:alert(1): Must start with http:// or https://", () => {
     expect(errorsFor({ ...notUpsized, merchant_name: "   " })).toEqual({ merchant_name: "Required" });
     expect(errorsFor({ ...notUpsized, logo_url: "javascript:alert(1)" })).toEqual({

@@ -4,3 +4,4 @@ coverage/
 .vite/
 .env*
 *.log
+.claude/settings.local.json

@@ -41,7 +41,7 @@ Passed on: ____
 
 ### CAL-4a: search · CAL-4
 - Type `  gLoW ` (with the spaces): only Glow Beauty shows, under Live.
-- Type `e`: matching cards show in all three groups, still in CAL-3 order.
+- Type `o`: Live shows Glow Beauty and Shoe Hub; Upcoming shows Page Turner Books; Ended shows Kicks Corner and Home Haven. Nothing else shows.
 - Clear the box: every campaign is back.
 
 Passed on: ____
@@ -83,7 +83,8 @@ Start a new campaign each time:
 2. Fill in a valid name, value and dates. Tick Upsized, set cashback percent 5 and previous percent 8. Save. "Must be higher than the previous cashback (8%)" shows beside the value.
 3. Change the previous type to Fixed. Save. "Must match the cashback type (percent)" shows beside the previous type.
 4. Set the value to `2.555`. Save. "At most 2 decimal places" shows beside the value.
-5. Set the logo URL to `javascript:alert(1)`. Save. "Must start with http:// or https://" shows beside the logo URL.
+5. Clear the cashback value. Save. "Required" shows beside the value.
+6. Set the logo URL to `javascript:alert(1)`. Save. "Must start with http:// or https://" shows beside the logo URL.
 
 Passed on: ____
 

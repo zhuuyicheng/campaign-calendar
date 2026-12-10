@@ -75,6 +75,11 @@ Window for R3: start `2026-12-01T00:00:00+08:00`, end `2026-12-31T23:59:59+08:00
 | CMS-4.1 | value 0; previous value -1 | `cashback.value`; `previous_cashback.value`: "Must be more than 0" (A2) |
 | CMS-4.2 | fixed 2.55; fixed 2.555 | valid (2.55 × 100 isn't a whole number in floating point); "At most 2 decimal places" |
 | CMS-4.3 | name of only spaces; logo `javascript:alert(1)` | "Required"; "Must start with http:// or https://" |
+| CMS-4.4 | blank name, value 0 and end before start together | `merchant_name` "Required"; `cashback.value` "Must be more than 0"; `end_at` "Must be after the start" (R5 runs once its fields are valid) |
+| CAL-3.1 | live, upcoming and ended campaigns mixed | groups Live, Upcoming, Ended; live by end ascending, upcoming by start ascending, ended by end descending |
+| CAL-3.2 | two campaigns with the same time in one group | ordered by merchant name, then `id` (A12) |
+| CAL-4.1 | query `"  ZAL "` over campaigns in every group | trimmed, case-insensitive substring matches from every group |
+| CAL-4.2 | a query that matches nothing | no campaigns (the "No campaigns match" line is a CHECKLIST step) |
 | API-5.1 **A** | blank name, value 0 and end before start together | 400 with all three in `fields` |
 | API-6.1 **A** | POST the brief's example campaign without its `id`, then `GET /api/campaigns` | the listed campaign equals the brief's example in every field except `id` |
 

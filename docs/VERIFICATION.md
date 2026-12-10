@@ -28,3 +28,15 @@ Source: **SA** means the spec audit and **CR** means the code review. **Confirme
 | 16 | Info | `src/server/app.ts:60-62` | **PUT checks the body before the id.** A PUT with a malformed id and an invalid body returns 400, not 404. SPEC does not say which check comes first. | SA10 | **No action.** SPEC doesn't say which check comes first, and either order is defensible. |
 
 **Extras the audit listed as built but not in SPEC:** the demo logos, the "Body must be a JSON object" 400, the 404 for unknown routes, the links between the two pages, the "Could not load" banners and `seed.test.ts`. **Decision: keep all of them.** They support the demo or make failures visible.
+
+## Do the tests guard the rules? — 2026-12-10
+
+At `c586b79`, each rule was broken on purpose in the source, never in the tests. For each break, every test ran (`npm test`, 61 unit and 45 API tests, under `TZ=America/New_York`), and then the file was restored with `git checkout`. **Every break made at least one test fail.**
+
+| Change | Source edit | Tests that failed | Restored |
+|---|---|---|---|
+| 1. `end_at` exclusive (R3) | `status.ts`: `second <= end` became `second < end` | 2: `status.test.ts` R3.3 "start − 1 s: upcoming; start: live; end: live" and R3.4 "end + 999 ms: live (A7); end + 1 s: ended" | yes |
+| 2. S$2.50 shown as S$2.5 (R1) | `cashback.ts`: a fixed amount is printed with `String(value)` | 2: `cashback.test.ts` R1.5 "fixed with cents shows two decimals: S$2.50, S$0.05, S$2.10"; `seed.test.ts` "covers every cashback format, S$2.50, …" | yes |
+| 3. Upsize to a lower cashback or a different type allowed (R2) | `schema.ts`: the R2 refinement always returns early | 6. Unit (`schema.test.ts`): R2.3 "percent 8 or 5 after percent 8 …", R2.5 "fixed 10 after percent 5 …", API-5 "R2 is still checked when merchant_name also fails". API (`campaigns.int.test.ts`): R2.3 (API) percent 8 after 8, R2.3 (API) percent 5 after 8, R2.5 (API) "a previous cashback of another type …". `tsc` also failed, but only because this edit left code unreachable (`previous` narrows to `never`); a typecheck would not catch a real regression of this kind. | yes |
+| 4. CMS date input read in the computer's timezone (R3) | `time.ts`: `sgtInputToIso` uses `new Date(value)` (local time) instead of adding `+08:00` | 3: `time.test.ts` CMS-3.1 "the form's SGT wall clock goes out as +08:00 …"; `campaign-form.test.ts` CMS-3 "a plain campaign survives the form …" and CMS-3 "an upsized fixed campaign survives the form …". These are caught because the tests run under America/New_York. | yes |
+| 5. SGT year check removed from `parseInstant` (A4, the year-10000 bug) | `time.ts`: the 1000–9999 SGT-year check always passes | 5. Unit (`time.test.ts`): R3.2 for year 10000 (offset branch), year 10000 (Z branch), year 999 and year 99 in UTC. API (`campaigns.int.test.ts`): R3.2 (API) "an end of 9999-12-31T23:00:00-08:00 (year 10000 in SGT) is a 400 and GET still works". | yes |

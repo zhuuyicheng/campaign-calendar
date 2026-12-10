@@ -137,6 +137,15 @@ describe("campaignInputSchema: CMS-4 field messages", () => {
     });
   });
 
+  it("CMS-4.5 blank (null) cashback value; blank (null) previous value: Required", () => {
+    expect(errorsFor({ ...notUpsized, cashback: { type: "percent", value: null, up_to: false } })).toEqual({
+      "cashback.value": "Required",
+    });
+    expect(
+      errorsFor({ ...example, previous_cashback: { type: "percent", value: null, up_to: true } }),
+    ).toEqual({ "previous_cashback.value": "Required" });
+  });
+
   it("CMS-4.4 blank name, value 0 and end before start together: all three messages", () => {
     expect(
       errorsFor({

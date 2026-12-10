@@ -18,7 +18,8 @@ export const MESSAGES = {
 const cashbackSchema = z.object({
   type: z.enum(["percent", "fixed"]),
   value: z
-    .number()
+    // CMS-4.5: a blank form value arrives as null (or is left out): "Required". Other wrong types keep Zod's message.
+    .number({ error: (issue) => (issue.input == null ? MESSAGES.required : undefined) })
     .gt(0, { error: MESSAGES.moreThanZero }) // A2
     .refine(hasAtMostTwoDecimals, { error: MESSAGES.twoDecimals }), // A1
   up_to: z.boolean(),

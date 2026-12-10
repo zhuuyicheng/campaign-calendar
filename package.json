@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "db:up": "docker compose up -d --wait",
-    "db:reset": "tsx src/server/db-reset.ts",
-    "dev": "concurrently -n api,web \"tsx watch src/server/main.ts\" \"vite\"",
+    "db:reset": "DATABASE_URL=${DATABASE_URL:-postgres://campaign:campaign@localhost:5433/campaigns} tsx src/server/db-reset.ts",
+    "dev": "DATABASE_URL=${DATABASE_URL:-postgres://campaign:campaign@localhost:5433/campaigns} concurrently -n api,web \"tsx watch src/server/main.ts\" \"vite\"",
     "check": "tsc --noEmit && TZ=America/New_York vitest run --project unit",
     "test:int": "TZ=America/New_York vitest run --project api",
     "test": "TZ=America/New_York vitest run"

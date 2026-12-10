@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { formatSgt, isoToSgtInput, parseInstant, sgtInputToIso, toSgtIso } from "./time";
+import { formatSgt, instantMs, isoToSgtInput, parseInstant, sgtInputToIso, sgtMidnightMs, toSgtIso } from "./time";
 
 describe("SGT time (R3, CAL-5, CMS-3)", () => {
+  it("R3 sgtMidnightMs: the SGT midnight that starts the SGT day an instant falls on", () => {
+    const midnight = instantMs("2026-12-10T00:00:00+08:00");
+    expect(sgtMidnightMs(midnight)).toBe(midnight);
+    expect(sgtMidnightMs(instantMs("2026-12-10T23:59:59+08:00"))).toBe(midnight);
+    // 15:59:59Z is still 9 Dec in SGT; 16:00:00Z is already 10 Dec.
+    expect(sgtMidnightMs(instantMs("2026-12-09T16:00:00Z"))).toBe(midnight);
+    expect(sgtMidnightMs(instantMs("2026-12-09T15:59:59Z"))).toBe(instantMs("2026-12-09T00:00:00+08:00"));
+  });
+
   it("R3.1 any offset is normalised to +08:00, seconds optional", () => {
     expect(toSgtIso("2026-11-30T16:00:00Z")).toBe("2026-12-01T00:00:00+08:00");
     expect(toSgtIso("2026-12-01T09:30+08:00")).toBe("2026-12-01T09:30:00+08:00");

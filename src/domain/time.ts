@@ -4,6 +4,7 @@
  */
 
 const SGT_OFFSET_MS = 8 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** A4: date, time with optional seconds, no fractions, and an explicit offset. */
@@ -67,6 +68,11 @@ export function instantMs(iso: string): number {
   const ms = parseInstant(iso);
   if (ms === null) throw new Error(`Not an ISO time with an offset: ${iso}`);
   return ms;
+}
+
+/** Epoch ms of the SGT midnight that starts the SGT day `ms` falls on. */
+export function sgtMidnightMs(ms: number): number {
+  return Math.floor((ms + SGT_OFFSET_MS) / DAY_MS) * DAY_MS - SGT_OFFSET_MS;
 }
 
 /** R3.1, A4: the same instant written with +08:00, or null when the input isn't valid. */

@@ -1,11 +1,10 @@
 import type { CampaignInput } from "../domain/campaign";
-import { toSgtIso } from "../domain/time";
+import { sgtMidnightMs, toSgtIso } from "../domain/time";
 
 /** Where the web app serves the demo logos (`src/web/public/logos`) during `npm run dev`. */
 export const DEMO_LOGO_BASE = "http://localhost:5173/logos/";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const SGT_OFFSET_MS = 8 * 60 * 60 * 1000;
 
 /** The brief's example campaign (BRIEF.md "Data contract"), without its id. Its dates are the brief's own. */
 export const BRIEF_EXAMPLE: CampaignInput = {
@@ -25,7 +24,7 @@ export const BRIEF_EXAMPLE: CampaignInput = {
  * `src/web/public/logos`, one null logo (Bean & Brew) and one that never loads (Shoe Hub's example.com URL).
  */
 export function seedCampaigns(now: Date): CampaignInput[] {
-  const todaySgtMidnight = Math.floor((now.getTime() + SGT_OFFSET_MS) / DAY_MS) * DAY_MS - SGT_OFFSET_MS;
+  const todaySgtMidnight = sgtMidnightMs(now.getTime());
   const sgt = (ms: number) => toSgtIso(new Date(ms).toISOString().replace(".000Z", "Z")) ?? "";
   /** Midnight at the start of the day `fromDay` days from today, to 23:59:59 on day `toDay`. */
   const days = (fromDay: number, toDay: number) => ({

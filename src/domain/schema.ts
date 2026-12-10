@@ -31,9 +31,13 @@ const timeSchema = z
   .refine((s) => parseInstant(s) !== null, { error: MESSAGES.time })
   .transform((s) => toSgtIso(s) ?? s);
 
-/** True when no earlier issue sits under any of these top-level fields. */
+/**
+ * True when no earlier issue sits under any of these top-level fields. An issue with an empty path means
+ * the input itself isn't an object (null, "x", 5, []): then nothing can be checked, so safeParse fails
+ * instead of throwing.
+ */
 function fieldsValid(issues: readonly { path?: readonly PropertyKey[] | undefined }[], fields: readonly string[]) {
-  return !issues.some((issue) => fields.includes(String(issue.path?.[0])));
+  return !issues.some((issue) => !issue.path?.length || fields.includes(String(issue.path[0])));
 }
 
 /**

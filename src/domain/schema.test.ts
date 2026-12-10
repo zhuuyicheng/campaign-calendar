@@ -154,6 +154,27 @@ describe("campaignInputSchema: CMS-4 field messages", () => {
     ).toEqual({ "previous_cashback.value": "Required" });
   });
 
+  it("API-5 R2 is still checked when merchant_name also fails", () => {
+    expect(
+      errorsFor({
+        ...example,
+        merchant_name: "",
+        cashback: { type: "percent", value: 5, up_to: false },
+        previous_cashback: { type: "percent", value: 8, up_to: false },
+      }),
+    ).toEqual({
+      merchant_name: "Required",
+      "cashback.value": "Must be higher than the previous cashback (8%)",
+    });
+  });
+
+  it("API-5 safeParse of a non-object (null, \"x\", 5, []) returns a failure and never throws", () => {
+    for (const input of [null, "x", 5, []]) {
+      expect(campaignInputSchema.safeParse(input).success).toBe(false);
+    }
+    expect(campaignListSchema.safeParse([null]).success).toBe(false);
+  });
+
   it("CMS-4.4 blank name, value 0 and end before start together: all three messages", () => {
     expect(
       errorsFor({
